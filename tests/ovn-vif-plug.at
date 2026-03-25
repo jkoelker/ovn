@@ -6,3 +6,7 @@ AT_BANNER([OVN unit tests - vif-plug])
 AT_SETUP([unit test -- plugging infrastructure tests])
 AT_CHECK([ovstest test-vif-plug run], [0], [])
 AT_CLEANUP
+
+AT_SETUP([unit test -- provider unable to prepare does not crash])
+AT_CHECK([ovstest test-vif-plug unable], [0], [])
+AT_CLEANUP

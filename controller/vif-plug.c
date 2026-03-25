@@ -438,6 +438,11 @@ consider_plug_lport(const struct sbrec_port_binding *pb,
                                        vif_plug_ctx_in)) {
                 return false;
             }
+            /* A provider may be unable to prepare this port at this time.
+             * Return without touching it so future iterations can retry. */
+            if (!vif_plug_port_ctx) {
+                return true;
+            }
 
             ret = consider_plug_lport_update__(vif_plug, &iface_external_ids,
                                                pb, lbinding->iface,
@@ -449,6 +454,11 @@ consider_plug_lport(const struct sbrec_port_binding *pb,
             if (!consider_plug_lport__(vif_plug, pb, &vif_plug_port_ctx,
                                        vif_plug_ctx_in)) {
                 return false;
+            }
+            /* A provider may be unable to prepare this port at this time.
+             * Return without touching it so future iterations can retry. */
+            if (!vif_plug_port_ctx) {
+                return true;
             }
 
             const struct ovsrec_interface *iface_rec =
@@ -487,7 +497,12 @@ vif_plug_iface_touched_this_txn(
            || shash_find(vif_plug_ctx_out->deleted_iface_ids, iface_id);
 }
 
-static bool
+bool vif_plug_handle_lport_vif(const struct sbrec_port_binding *pb,
+                               struct vif_plug_ctx_in *vif_plug_ctx_in,
+                               struct vif_plug_ctx_out *vif_plug_ctx_out,
+                               bool can_unplug);
+
+bool
 vif_plug_handle_lport_vif(const struct sbrec_port_binding *pb,
                           struct vif_plug_ctx_in *vif_plug_ctx_in,
                           struct vif_plug_ctx_out *vif_plug_ctx_out,
