@@ -30,6 +30,7 @@
  */
 
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "smap.h"
 
@@ -70,6 +71,12 @@ struct vif_plug_port_ctx_in {
     const char *iface_name;
     const char *iface_type;
     struct smap iface_options;
+
+    /* Logical port addresses, copied from the Southbound Port_Binding mac
+     * column.  This is distinct from lport_options because OVN stores the
+     * logical port MAC/IP addresses outside of Port_Binding options. */
+    const char *const *lport_addresses;
+    size_t n_lport_addresses;
 };
 
 struct vif_plug_port_ctx_out {
@@ -148,6 +155,11 @@ extern const struct vif_plug_class *vif_plug_provider_classes[];
 #endif
 
 void vif_plug_provider_initialize(void);
+void vif_plug_port_ctx_in_copy_lport_addresses(
+    struct vif_plug_port_ctx_in *, const char *const *lport_addresses,
+    size_t n_lport_addresses);
+void vif_plug_port_ctx_in_destroy_lport_addresses(
+    struct vif_plug_port_ctx_in *);
 int vif_plug_provider_register(const struct vif_plug_class *);
 int vif_plug_provider_unregister(const char *type);
 bool vif_plug_provider_has_providers(void);

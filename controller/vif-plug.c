@@ -118,6 +118,9 @@ build_port_ctx(const struct vif_plug_class *vif_plug,
     if (pb) {
         smap_clone(&new_ctx->vif_plug_port_ctx_in.lport_options,
                    &pb->options);
+        vif_plug_port_ctx_in_copy_lport_addresses(
+            &new_ctx->vif_plug_port_ctx_in,
+            (const char *const *) pb->mac, pb->n_mac);
     }
 
     if (iface) {
@@ -142,6 +145,8 @@ destroy_port_ctx(struct vif_plug_port_ctx *ctx)
 {
     smap_destroy(&ctx->vif_plug_port_ctx_in.lport_options);
     smap_destroy(&ctx->vif_plug_port_ctx_in.iface_options);
+    vif_plug_port_ctx_in_destroy_lport_addresses(
+        &ctx->vif_plug_port_ctx_in);
     free(CONST_CAST(char *, ctx->vif_plug_port_ctx_in.lport_name));
     free(CONST_CAST(char *, ctx->vif_plug_port_ctx_in.iface_name));
     free(CONST_CAST(char *, ctx->vif_plug_port_ctx_in.iface_type));

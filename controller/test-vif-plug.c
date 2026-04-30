@@ -56,11 +56,39 @@ test_vif_plug(struct ovs_cmdl_context *ctx OVS_UNUSED)
 }
 
 static void
+test_vif_plug_lport_addresses_copy(struct ovs_cmdl_context *ctx OVS_UNUSED)
+{
+    const char *lport_addresses[] = {
+        "00:11:22:33:44:55 192.168.1.10",
+        "00:11:22:33:44:56 192.168.1.11",
+    };
+    struct vif_plug_port_ctx_in ctx_in = {
+        .lport_options = SMAP_INITIALIZER(&ctx_in.lport_options),
+        .iface_options = SMAP_INITIALIZER(&ctx_in.iface_options),
+    };
+
+    vif_plug_port_ctx_in_copy_lport_addresses(
+        &ctx_in, lport_addresses, ARRAY_SIZE(lport_addresses));
+
+    ovs_assert(ctx_in.n_lport_addresses == ARRAY_SIZE(lport_addresses));
+    for (size_t i = 0; i < ARRAY_SIZE(lport_addresses); i++) {
+        ovs_assert(ctx_in.lport_addresses[i] != lport_addresses[i]);
+        ovs_assert(!strcmp(ctx_in.lport_addresses[i], lport_addresses[i]));
+    }
+
+    vif_plug_port_ctx_in_destroy_lport_addresses(&ctx_in);
+    ovs_assert(!ctx_in.lport_addresses);
+    ovs_assert(!ctx_in.n_lport_addresses);
+}
+
+static void
 test_vif_plug_main(int argc, char *argv[])
 {
     set_program_name(argv[0]);
     static const struct ovs_cmdl_command commands[] = {
         {"run", NULL, 0, 0, test_vif_plug, OVS_RO},
+        {"lport-addresses-copy", NULL, 0, 0,
+         test_vif_plug_lport_addresses_copy, OVS_RO},
         {NULL, NULL, 0, 0, NULL, OVS_RO},
     };
     struct ovs_cmdl_context ctx;

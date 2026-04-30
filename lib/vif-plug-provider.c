@@ -39,6 +39,44 @@ static struct shash vif_plug_classes = SHASH_INITIALIZER(&vif_plug_classes);
 /* Protects the 'vif_plug_classes' shash. */
 static struct ovs_mutex vif_plug_classes_mutex = OVS_MUTEX_INITIALIZER;
 
+void
+vif_plug_port_ctx_in_destroy_lport_addresses(
+    struct vif_plug_port_ctx_in *ctx_in)
+{
+    char **lport_addresses = (char **) ctx_in->lport_addresses;
+
+    for (size_t i = 0; i < ctx_in->n_lport_addresses; i++) {
+        free(lport_addresses[i]);
+    }
+    free(lport_addresses);
+    ctx_in->lport_addresses = NULL;
+    ctx_in->n_lport_addresses = 0;
+}
+
+void
+vif_plug_port_ctx_in_copy_lport_addresses(
+    struct vif_plug_port_ctx_in *ctx_in,
+    const char *const *lport_addresses,
+    size_t n_lport_addresses)
+{
+    char **lport_addresses_copy;
+
+    vif_plug_port_ctx_in_destroy_lport_addresses(ctx_in);
+
+    if (!n_lport_addresses) {
+        return;
+    }
+
+    lport_addresses_copy = xcalloc(n_lport_addresses,
+                                   sizeof *lport_addresses_copy);
+    ctx_in->n_lport_addresses = n_lport_addresses;
+
+    for (size_t i = 0; i < n_lport_addresses; i++) {
+        lport_addresses_copy[i] = xstrdup(lport_addresses[i]);
+    }
+    ctx_in->lport_addresses = (const char *const *) lport_addresses_copy;
+}
+
 /* Initialize the the VIF plug infrastructure by registering known classes */
 void
 vif_plug_provider_initialize(void)
